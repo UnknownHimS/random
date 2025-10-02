@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chaotic To-Do Wheel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        body.angry {
+            background: linear-gradient(135deg, #ff0000 0%, #8b0000 100%);
+            animation: shake 0.5s, glitch 0.3s;
+        }
+
+        body.angry::before {
+            animation: glitchBackground 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+
+        @keyframes glitch {
+            0% { filter: hue-rotate(0deg); }
+            20% { filter: hue-rotate(90deg); }
+            40% { filter: hue-rotate(180deg); }
+            60% { filter: hue-rotate(270deg); }
+            80% { filter: hue-rotate(360deg); }
+            100% { filter: hue-rotate(0deg); }
+        }
+
+        @keyframes glitchBackground {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 
+                0 30px 90px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.6);
+            max-width: 900px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            border: 2px solid rgba(255,255,255,0.3);
+            animation: containerGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes containerGlow {
+            0%, 100% { box-shadow: 0 30px 90px rgba(0,0,0,0.4), 0 0 40px rgba(102, 126, 234, 0.3); }
+            50% { box-shadow: 0 30px 90px rgba(0,0,0,0.4), 0 0 80px rgba(118, 75, 162, 0.5); }
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            font-size: 3em;
+            font-weight: 900;
+            text-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+            animation: titlePulse 2s ease-in-out infinite;
+            position: relative;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .input-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        #taskInput {
+            flex: 1;
+            padding: 18px 25px;
+            border: 3px solid transparent;
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, #667eea, #764ba2) border-box;
+            border-radius: 15px;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        #taskInput:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        button {
+            padding: 18px 35px;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        #addBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        #spinBtn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            font-size: 28px;
+            padding: 25px 50px;
+            display: block;
+            margin: 40px auto;
+            box-shadow: 0 15px 50px rgba(255, 107, 107, 0.5);
+            animation: spinButtonGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes spinButtonGlow {
+            0%, 100% { box-shadow: 0 15px 50px rgba(255, 107, 107, 0.5), 0 0 30px rgba(255, 107, 107, 0.3); }
+            50% { box-shadow: 0 15px 50px rgba(255, 107, 107, 0.8), 0 0 60px rgba(255, 107, 107, 0.6); }
+        }
+
+        #spinBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            animation: none;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 450px;
+            height: 450px;
+            margin: 40px auto;
+            filter: drop-shadow(0 20px 50px rgba(0,0,0,0.4));
+        }
+
+        #wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 15px solid #333;
+            position: relative;
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            box-shadow: 
+                inset 0 0 50px rgba(0,0,0,0.3),
+                0 0 0 20px rgba(255,255,255,0.1),
+                0 0 100px rgba(102, 126, 234, 0.5);
+        }
+
+        #wheel::after {
+            content: '🎯';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .wheel-segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            top: 50%;
+            left: 50%;
+            transform-origin: 0% 0%;
+            clip-path: polygon(0 0, 100% 0, 0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+            padding: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .wheel-segment::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 100%);
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 25px solid transparent;
+            border-right: 25px solid transparent;
+            border-top: 50px solid #ff6b6b;
+            z-index: 10;
+            filter: drop-shadow(0 5px 15px rgba(255, 107, 107, 0.8));
+            animation: pointerBounce 1s ease-in-out infinite;
+        }
+
+        @keyframes pointerBounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        .task-list {
+            margin-top: 40px;
+        }
+
+        .task-list h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 25px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .task-item:hover {
+            transform: translateX(10px);
+            border-color: #667eea;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 10px 20px;
+            font-size: 14px;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .current-task {
+            text-align: center;
+            margin: 40px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border-radius: 20px;
+            border: 4px solid #ffd700;
+            box-shadow: 0 15px 50px rgba(255, 215, 0, 0.4);
+            animation: taskGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes taskGlow {
+            0%, 100% { box-shadow: 0 15px 50px rgba(255, 215, 0, 0.4); }
+            50% { box-shadow: 0 15px 50px rgba(255, 215, 0, 0.7), 0 0 40px rgba(255, 215, 0, 0.5); }
+        }
+
+        .current-task h2 {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            font-size: 2em;
+        }
+
+        .current-task p {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin: 20px 0;
+        }
+
+        #completeBtn {
+            background: linear-gradient(135deg, #51cf66 0%, #37b24d 100%);
+            color: white;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(81, 207, 102, 0.4);
+        }
+
+        .angry-emoji {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 250px;
+            z-index: 1000;
+            animation: angryPulse 0.3s infinite, angryRotate 1s ease-in-out infinite;
+            display: none;
+            filter: drop-shadow(0 0 50px rgba(255, 0, 0, 0.8));
+        }
+
+        @keyframes angryPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.3); }
+        }
+
+        @keyframes angryRotate {
+            0%, 100% { transform: translate(-50%, -50%) rotate(-5deg); }
+            50% { transform: translate(-50%, -50%) rotate(5deg); }
+        }
+
+        .angry-message {
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            background: rgba(0,0,0,0.95);
+            color: #ff6b6b;
+            padding: 40px 60px;
+            border-radius: 25px;
+            font-size: 28px;
+            font-weight: 900;
+            z-index: 1001;
+            display: none;
+            text-align: center;
+            border: 4px solid #ff6b6b;
+            box-shadow: 
+                0 20px 80px rgba(255, 0, 0, 0.6),
+                inset 0 0 50px rgba(255, 0, 0, 0.2);
+            animation: messagePopIn 0.5s ease-out forwards;
+        }
+
+        @keyframes messagePopIn {
+            0% { transform: translateX(-50%) scale(0) rotate(-180deg); }
+            70% { transform: translateX(-50%) scale(1.1) rotate(10deg); }
+            100% { transform: translateX(-50%) scale(1) rotate(0deg); }
+        }
+
+        .lightning {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            display: none;
+        }
+
+        .lightning::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            animation: flash 0.1s infinite;
+        }
+
+        @keyframes flash {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 0.8; }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: particleFloat 15s linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <div class="particles" id="particles"></div>
+    <div class="lightning" id="lightning"></div>
+    <div class="angry-emoji" id="angryEmoji">😡</div>
+    <div class="angry-message" id="angryMessage"></div>
+
+    <div class="container">
+        <h1>🎡 CHAOTIC TO-DO WHEEL 🎡</h1>
+
+        <div class="input-section">
+            <input type="text" id="taskInput" placeholder="Enter a to-do task..." />
+            <button id="addBtn">✨ Add Task</button>
+        </div>
+
+        <div class="wheel-container">
+            <div class="wheel-pointer"></div>
+            <div id="wheel"></div>
+        </div>
+
+        <button id="spinBtn">🎲 SPIN THE WHEEL 🎲</button>
+
+        <div id="currentTaskSection" style="display: none;">
+            <div class="current-task">
+                <h2>⚡ Your Current Task ⚡</h2>
+                <p id="currentTaskText"></p>
+                <button id="completeBtn">✅ I Completed This!</button>
+            </div>
+        </div>
+
+        <div class="task-list">
+            <h3>📝 Your Tasks</h3>
+            <div id="taskListContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+        let currentTask = null;
+        let hasSpun = false;
+
+        const angryMessages = [
+            "Bro. You literally just spun. Go do the thing.",
+            "Are you SERIOUS right now? Finish your task first!",
+            "NOPE. Complete what you got first, slacker!",
+            "Did you already forget what you spun? DO IT FIRST.",
+            "Stop trying to cheat the system. COMPLETE YOUR TASK.",
+            "I'm watching you. Finish that task before spinning again!",
+            "The audacity! Complete your current task first!",
+            "Nice try, buddy. But no. Finish what you started."
+        ];
+
+        // Create stars
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 100; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+
+        // Create particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        function renderWheel() {
+            const wheel = document.getElementById('wheel');
+            wheel.innerHTML = '';
+            
+            if (tasks.length === 0) {
+                wheel.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: linear-gradient(135deg, #ddd, #bbb); border-radius: 50%; font-size: 22px; text-align: center; font-weight: bold; color: #666;">Add tasks first! ✨</div>';
+                document.getElementById('spinBtn').disabled = true;
+                return;
+            }
+
+            document.getElementById('spinBtn').disabled = false;
+            const colors = [
+                'linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%)',
+                'linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%)',
+                'linear-gradient(135deg, #45b7d1 0%, #2980b9 100%)',
+                'linear-gradient(135deg, #f9ca24 0%, #f0932b 100%)',
+                'linear-gradient(135deg, #6c5ce7 0%, #5f27cd 100%)',
+                'linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%)',
+                'linear-gradient(135deg, #fd79a8 0%, #e84393 100%)',
+                'linear-gradient(135deg, #fdcb6e 0%, #e17055 100%)'
+            ];
+            const segmentAngle = 360 / tasks.length;
+
+            tasks.forEach((task, i) => {
+                const segment = document.createElement('div');
+                segment.className = 'wheel-segment';
+                segment.style.background = colors[i % colors.length];
+                segment.style.transform = `rotate(${i * segmentAngle}deg) skewY(${-90 + segmentAngle}deg)`;
+                segment.textContent = task;
+                wheel.appendChild(segment);
+            });
+        }
+
+        function renderTaskList() {
+            const container = document.getElementById('taskListContainer');
+            container.innerHTML = tasks.map((task, i) => `
+                <div class="task-item">
+                    <span>${task}</span>
+                    <button class="delete-btn" onclick="deleteTask(${i})">🗑️ Delete</button>
+                </div>
+            `).join('');
+        }
+
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const task = input.value.trim();
+            
+            if (task) {
+                tasks.push(task);
+                input.value = '';
+                renderWheel();
+                renderTaskList();
+            }
+        }
+
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            renderWheel();
+            renderTaskList();
+        }
+
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1.1;
+            utterance.pitch = 0.8;
+            utterance.volume = 1;
+            speechSynthesis.speak(utterance);
+        }
+
+        function showAngryMode(message) {
+            document.body.classList.add('angry');
+            document.getElementById('angryEmoji').style.display = 'block';
+            document.getElementById('angryMessage').textContent = message;
+            document.getElementById('angryMessage').style.display = 'block';
+            document.getElementById('lightning').style.display = 'block';
+            
+            speak(message);
+
+            setTimeout(() => {
+                document.body.classList.remove('angry');
+                document.getElementById('angryEmoji').style.display = 'none';
+                document.getElementById('angryMessage').style.display = 'none';
+                document.getElementById('lightning').style.display = 'none';
+            }, 3000);
+        }
+
+        function spin() {
+            if (hasSpun && currentTask) {
+                const message = angryMessages[Math.floor(Math.random() * angryMessages.length)];
+                showAngryMode(message);
+                return;
+            }
+
+            if (tasks.length === 0) return;
+
+            const wheel = document.getElementById('wheel');
+            const randomSpin = 360 * 8 + Math.random() * 360;
+            wheel.style.transform = `rotate(${randomSpin}deg)`;
+
+            setTimeout(() => {
+                const normalizedRotation = randomSpin % 360;
+                const segmentAngle = 360 / tasks.length;
+                const selectedIndex = Math.floor((360 - normalizedRotation) / segmentAngle) % tasks.length;
+                
+                currentTask = tasks[selectedIndex];
+                hasSpun = true;
+                
+                document.getElementById('currentTaskText').textContent = currentTask;
+                document.getElementById('currentTaskSection').style.display = 'block';
+                
+                speak(`Your task is: ${currentTask}`);
+            }, 4000);
+        }
+
+        function completeTask() {
+            const taskIndex = tasks.indexOf(currentTask);
+            if (taskIndex > -1) {
+                tasks.splice(taskIndex, 1);
+            }
+            
+            currentTask = null;
+            hasSpun = false;
+            document.getElementById('currentTaskSection').style.display = 'none';
+            document.getElementById('wheel').style.transform = 'rotate(0deg)';
+            
+            renderWheel();
+            renderTaskList();
+            
+            speak("Great job! Spin again when you're ready.");
+        }
+
+        document.getElementById('addBtn').addEventListener('click', addTask);
+        document.getElementById('taskInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+        document.getElementById('spinBtn').addEventListener('click', spin);
+        document.getElementById('completeBtn').addEventListener('click', completeTask);
+
+        renderWheel();
+        renderTaskList();
+    </script>
+</body>
+</html>
